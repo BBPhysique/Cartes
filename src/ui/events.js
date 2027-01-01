@@ -202,10 +202,11 @@ export function initInfoTooltip() {
       helpTooltip.style.left = `${anchorX}px`;
       helpTooltip.style.setProperty('--tooltip-offset-x', '0px');
 
-      const tooltipRect = helpTooltip.getBoundingClientRect();
+      // The entrance animation scales the painted box. Anchor using its final size.
+      const { offsetWidth: width, offsetHeight: height } = helpTooltip;
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      const halfWidth = tooltipRect.width / 2;
+      const halfWidth = width / 2;
 
       const leftBoundary = anchorX - halfWidth;
       const rightBoundary = anchorX + halfWidth;
@@ -217,18 +218,18 @@ export function initInfoTooltip() {
       let top = buttonRect.bottom + spacing;
       let placement = 'bottom';
 
-      if (top + tooltipRect.height > viewportHeight - spacing) {
-        const aboveTop = buttonRect.top - spacing - tooltipRect.height;
+      if (top + height > viewportHeight - spacing) {
+        const aboveTop = buttonRect.top - spacing - height;
         if (aboveTop >= spacing) {
           top = aboveTop;
           placement = 'top';
         } else {
-          top = Math.max(spacing, viewportHeight - tooltipRect.height - spacing);
+          top = Math.max(spacing, viewportHeight - height - spacing);
         }
       }
 
       const minTop = spacing;
-      const maxTop = Math.max(spacing, viewportHeight - tooltipRect.height - spacing);
+      const maxTop = Math.max(spacing, viewportHeight - height - spacing);
       top = Math.min(Math.max(top, minTop), maxTop);
 
       helpTooltip.style.top = `${top}px`;
@@ -250,7 +251,7 @@ export function initInfoTooltip() {
       helpTooltip.classList.remove('hidden');
       helpTooltip.setAttribute('aria-hidden', 'false');
       infoBtn.setAttribute('aria-expanded', 'true');
-      scheduleTooltipReposition();
+      positionTooltip();
     };
 
     infoBtn.addEventListener('click', (e) => {

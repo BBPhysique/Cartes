@@ -80,14 +80,6 @@ export function showEmptyState(message = 'Pas de résultat') {
   updateNavButtons();
 }
 
-// ==================== Stage Sizing ====================
-
-// Width and height are derived in CSS from --card-aspect, so the stage keeps its
-// footprint before the first image loads and follows viewport resizes.
-export function sizeStageForImage(naturalW, naturalH) {
-  qs('#stage').style.setProperty('--card-aspect', String(naturalW / naturalH));
-}
-
 // ==================== Card Display ====================
 
 const FLIP_DURATION_MS = 640;
@@ -243,12 +235,6 @@ async function renderCard(cardNo, assets, elements) {
   frontImg.classList.remove('loaded');
   backImg.classList.remove('loaded');
 
-  const dimensions = front?.ok ? front : back;
-  if (dimensions?.ok && dimensions.width && dimensions.height) {
-    state.sizes[cardNo] = { w: dimensions.width, h: dimensions.height };
-    sizeStageForImage(dimensions.width, dimensions.height);
-  }
-
   frontImg.src = front?.src || '';
   backImg.src = back?.src || '';
 
@@ -383,12 +369,6 @@ async function transitionCard({
 
   const { cardShell } = elements;
   const chapterSelect = qs('#chapterSelect');
-  const size = renderTarget ? state.sizes[cardNo] : null;
-
-  if (size?.w > 0 && size?.h > 0) {
-    sizeStageForImage(size.w, size.h);
-  }
-
   if (
     renderTarget &&
     !revisionDirection &&
@@ -474,6 +454,14 @@ export function exitCurrentCard(revisionDirection, options = {}) {
 
 // ==================== Counter ====================
 
+// Reserve two tabular digits for the current decks, including 9 → 10.
+function counterNumber(value) {
+  const number = document.createElement('span');
+  number.className = 'counter-number';
+  number.textContent = String(value);
+  return number;
+}
+
 export function updateCounter() {
   const el = qs('#counter');
   if (!state.deck.length) {
@@ -496,16 +484,30 @@ export function updateCounter() {
     const remaining = currentDeck.length - state.revisionSeen.size;
     const roundText = state.revisionRound > 1 ? `Tour ${state.revisionRound} · ` : '';
     if (remaining > 0) {
-      el.textContent = `${roundText}${remaining} carte${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`;
+      const label = document.createElement('span');
+      label.className = 'counter-remaining';
+      label.textContent = remaining > 1 ? 'cartes restantes' : 'carte restante';
+      el.replaceChildren(roundText, counterNumber(remaining), ' ', label);
     } else {
       el.textContent = `${roundText}Dernière carte !`;
     }
   } else if (state.showFavouritesOnly) {
     const position = state.deck.indexOf(currentCard);
     const displayNumber = position >= 0 ? position + 1 : currentCard || '?';
-    el.textContent = `Favori ${displayNumber} sur ${state.deck.length}`;
+    el.replaceChildren(
+      'Favori ',
+      counterNumber(displayNumber),
+      ' sur ',
+      counterNumber(state.deck.length)
+    );
   } else {
-    el.textContent = `Carte n°${currentCard}, ${state.deck.length} résultats`;
+    el.replaceChildren(
+      'Carte n°',
+      counterNumber(currentCard),
+      ', ',
+      counterNumber(state.deck.length),
+      ' résultats'
+    );
   }
 }
 
@@ -554,56 +556,7 @@ export function updateNavButtons() {
 // ==================== Mode/Filter UI ====================
 
 export function updateRevisionUI() {
-  const modeToggle = qs('#modeToggle');
-  if (modeToggle) {
-    modeToggle.classList.toggle('active', state.revisionMode);
-    const textEl = modeToggle.querySelector('.toggle-text');
-    if (textEl) {
-      textEl.textContent = state.revisionMode ? 'Lecture' : 'Révision';
-    }
-  }
-
-  const prevBtn = qs('#prevBtn');
-  const nextBtn = qs('#nextBtn');
-  const bookmarkBtn = qs('#bookmarkBtn');
-  const pasOkBtn = qs('#pasOkBtn');
-  const okBtn = qs('#okBtn');
-
-  if (state.revisionMode) {
-    if (prevBtn) prevBtn.style.display = 'none';
-    if (nextBtn) nextBtn.style.display = 'none';
-    if (bookmarkBtn) bookmarkBtn.style.display = 'none';
-    if (pasOkBtn) pasOkBtn.style.display = '';
-    if (okBtn) okBtn.style.display = '';
-  } else {
-    if (prevBtn) prevBtn.style.display = '';
-    if (nextBtn) nextBtn.style.display = '';
-    if (bookmarkBtn) bookmarkBtn.style.display = '';
-    if (pasOkBtn) pasOkBtn.style.display = 'none';
-    if (okBtn) okBtn.style.display = 'none';
-  }
-
-  const randomToggle = qs('#randomToggle');
-  const favToggle = qs('#favouritesToggle');
-  const timerGroup = qs('#timerFilter')?.closest('.filter-group');
-  const diffGroup = qs('#difficultyFilter')?.closest('.filter-group');
-
-  if (state.revisionMode) {
-    if (randomToggle) randomToggle.style.display = 'none';
-    if (favToggle) favToggle.style.display = 'none';
-    if (timerGroup) timerGroup.style.display = 'none';
-    if (diffGroup) diffGroup.style.display = 'none';
-  } else {
-    if (randomToggle) randomToggle.style.display = '';
-    if (favToggle) favToggle.style.display = '';
-    if (timerGroup) timerGroup.style.display = '';
-    if (diffGroup) diffGroup.style.display = '';
-  }
-
-  const restartBtn = qs('#restartRevisionInlineBtn');
-  if (restartBtn) {
-    restartBtn.style.display = state.revisionMode ? '' : 'none';
-  }
+  document.body.classList.toggle('mode-revision', state.revisionMode);
 }
 
 export function updateShuffleUI() {

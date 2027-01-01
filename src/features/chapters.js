@@ -113,12 +113,6 @@ export async function discoverChapters() {
 function applyManifest(manifest) {
   state.manifest = manifest;
   state.total = manifest.total_cards;
-  state.sizes = {};
-
-  for (let cardNo = 1; cardNo <= manifest.total_cards; cardNo++) {
-    const { width, height } = manifest.per_card[String(cardNo)].front;
-    state.sizes[cardNo] = { w: width, h: height };
-  }
 }
 
 async function loadManifest() {

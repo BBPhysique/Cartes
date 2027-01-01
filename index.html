@@ -20,13 +20,6 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20260826" />
     <meta name="apple-mobile-web-app-title" content="CapECL" />
     <link rel="manifest" href="/site.webmanifest?v=20260826" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&display=swap"
-      rel="stylesheet"
-    />
-
     <link rel="preconnect" href="https://cloud.umami.is" crossorigin />
     <script
       defer
@@ -37,13 +30,30 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+    <script>
+      // load-fonts: decode the inlined fonts before the first paint.
+      document.fonts?.load("1em Geist");
+      document.fonts?.load("1em NATS");
+
+      // Match the saved controls on the first paint, before the module arrives.
+      if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        document.documentElement.classList.add('is-touch');
+      }
+      try {
+        if (localStorage.getItem('fc_revision_mode') === 'true') {
+          document.body.classList.add('mode-revision');
+        }
+      } catch {
+        // Reading mode is the default when storage is unavailable.
+      }
+    </script>
     <div class="app-container">
       <header>
         <div class="header-content">
           <div class="header-brand">
             <a href="./" class="site-logo" aria-label="Ouvrir cette page en mode lecture">
               <picture>
-                <img src="/assets/brand/secondary-cropped.svg" alt="CAPECL" />
+                <img src="/assets/brand/secondary-cropped.svg" width="322" height="89" alt="CAPECL" />
               </picture>
             </a>
             <h1>&nbsp;flashcards</h1>
@@ -59,7 +69,10 @@
                 title="Basculer entre mode lecture et révision"
                 aria-label="Basculer le mode"
               >
-                <span class="toggle-text">Lecture</span>
+                <span class="toggle-text">
+                  <span class="reading-only">Révision</span>
+                  <span class="revision-only">Lecture</span>
+                </span>
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -194,10 +207,10 @@
               aria-pressed="false"
             >
               <div class="face front">
-                <img id="frontImg" alt="Recto de la carte" draggable="false" />
+                <img id="frontImg" width="1177" height="814" alt="Recto de la carte" draggable="false" />
               </div>
               <div class="face back">
-                <img id="backImg" alt="Verso de la carte" draggable="false" />
+                <img id="backImg" width="1177" height="814" alt="Verso de la carte" draggable="false" />
               </div>
             </div>
           </div>
@@ -208,7 +221,7 @@
             <div class="nav-buttons">
               <button
                 id="prevBtn"
-                class="btn secondary"
+                class="btn secondary reading-only"
                 title="Carte précédente (←)"
                 aria-label="Carte précédente"
               >
@@ -232,7 +245,7 @@
 
               <button
                 id="bookmarkBtn"
-                class="btn btn-bookmark"
+                class="btn btn-bookmark reading-only"
                 title="Ajouter/retirer des favoris (B)"
                 aria-label="Ajouter aux favoris"
               >
@@ -255,7 +268,7 @@
 
               <button
                 id="nextBtn"
-                class="btn secondary"
+                class="btn secondary reading-only"
                 title="Carte suivante (→)"
                 aria-label="Carte suivante"
               >
@@ -280,8 +293,7 @@
               <!-- Bouttons du mode révision (affichés uniquement en mode révision) -->
               <button
                 id="pasOkBtn"
-                class="btn btn-pas-ok"
-                style="display: none"
+                class="btn btn-pas-ok revision-only"
                 title="Marquer cette carte à revoir (←)"
                 aria-label="À revoir"
               >
@@ -306,8 +318,7 @@
 
               <button
                 id="okBtn"
-                class="btn btn-ok"
-                style="display: none"
+                class="btn btn-ok revision-only"
                 title="Carte maîtrisée (→)"
                 aria-label="Maîtrisé"
               >
@@ -421,35 +432,32 @@
               </div>
             </div>
 
-            <div class="counter-wrapper">
-              <span class="counter" id="counter">Chargement…</span>
-              <button
-                id="restartRevisionInlineBtn"
-                class="btn-restart"
-                style="display: none"
-                title="Recommencer depuis le début"
-                aria-label="Recommencer la révision"
+            <button
+              id="restartRevisionInlineBtn"
+              class="btn-restart revision-only"
+              title="Recommencer depuis le début"
+              aria-label="Recommencer la révision"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-refresh-ccw"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="lucide lucide-refresh-ccw"
-                >
-                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                  <path d="M3 3v5h5" />
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                  <path d="M16 16h5v5" />
-                </svg>
-                <span class="btn-restart-text">Reset</span>
-              </button>
-            </div>
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span class="btn-restart-text">Reset</span>
+            </button>
+            <span class="counter" id="counter">Chargement…</span>
           </div>
         </div>
       </main>

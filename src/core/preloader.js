@@ -16,13 +16,7 @@ function queuePreload(cardNo) {
   if (state.preloading.has(cardNo)) return;
 
   const startLoad = () => {
-    const frontPromise = loadFrontImage(cardNo).then((front) => {
-      if (front && front.ok && front.width && front.height) {
-        state.sizes[cardNo] = { w: front.width, h: front.height };
-      }
-    });
-    const backPromise = loadBackImage(cardNo);
-    Promise.all([frontPromise, backPromise])
+    Promise.all([loadFrontImage(cardNo), loadBackImage(cardNo)])
       .catch(() => {})
       .finally(() => {
         state.preloading.delete(cardNo);

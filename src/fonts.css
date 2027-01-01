@@ -1,0 +1,16 @@
+/* Shared by both pages. The fonts ship inside the stylesheet, so text is laid out
+   with its final metrics on the first paint instead of reflowing when they land.
+   `load-fonts` scripts in each page start decoding them before that paint. */
+@font-face {
+  font-family: 'Geist';
+  src: url('../assets/font/Geist-latin.woff2?inline') format('woff2');
+  font-weight: 100 900;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'NATS';
+  src: url('../assets/font/NATS-latin.woff2?inline') format('woff2');
+  font-weight: 400;
+  font-display: optional;
+}

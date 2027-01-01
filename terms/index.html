@@ -13,15 +13,13 @@
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=20260826" />
     <meta name="apple-mobile-web-app-title" content="CapECL" />
     <link rel="manifest" href="../site.webmanifest?v=20260826" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&amp;family=Geist:wght@100..900&amp;display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <script>
+      // load-fonts: decode the inlined fonts before the first paint.
+      document.fonts?.forEach((font) => font.load());
+    </script>
     <div class="background">
       <main class="content">
         <header class="hero">

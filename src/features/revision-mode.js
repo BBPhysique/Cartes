@@ -283,8 +283,6 @@ export function toggleRevisionMode() {
   localStorage.setItem('fc_revision_mode', JSON.stringify(state.revisionMode));
   resetFastNavState();
 
-  document.body.classList.toggle('mode-revision', state.revisionMode);
-
   if (state.revisionMode) {
     const progress = loadRevisionProgress();
     if (progress) {

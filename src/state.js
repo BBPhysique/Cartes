@@ -30,7 +30,6 @@ export const state = {
   showFavouritesOnly: false,
   chapter: null,
   basePath: '',
-  sizes: {},
   isTransitioning: false,
   imagesLoaded: new Set(),
   preloading: new Set(),
