@@ -1057,7 +1057,6 @@ body:not(.mode-revision) .revision-only {
 
 .btn-bookmark.active svg {
   fill: currentColor;
-  stroke: var(--color-white);
 }
 
 /* Mode toggle button */
